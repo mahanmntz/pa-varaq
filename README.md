@@ -1,5 +1,7 @@
 # Pa-Varaq (پاورق)
 
+[نسخه فارسی (Persian)](README.fa.md)
+
 Peer-to-peer lending of physical books for friends, campuses and local communities, plus a personal bookshelf tracker. Free and open source.
 
 The product UI is entirely in **Persian (RTL, Vazirmatn)**. Code, comments, docs, commits and API text are in **English**.
