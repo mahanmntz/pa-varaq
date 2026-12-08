@@ -32,6 +32,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   UNAUTHENTICATED: "لطفاً دوباره وارد شوید.",
   VALIDATION_ERROR: "اطلاعات واردشده درست نیست.",
   TOO_MANY_ATTEMPTS: "تلاش‌های زیاد؛ چند دقیقه بعد دوباره امتحان کنید.",
+  RATE_LIMITED: "تعداد درخواست‌ها زیاد است؛ کمی صبر کنید و دوباره امتحان کنید.",
   OTP_EXPIRED: "کد منقضی شده است؛ دوباره کد بگیر.",
   INVALID_OTP: "کد واردشده درست یا معتبر نیست.",
   USERNAME_TAKEN: "این نام کاربری قبلاً گرفته شده است.",

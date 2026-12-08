@@ -1,7 +1,9 @@
 import cors from "@fastify/cors";
+import rateLimit, { normalizeIP } from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 import Fastify from "fastify";
+import type { Redis } from "ioredis";
 import { ZodError } from "zod";
 import { hasZodFastifySchemaValidationErrors, jsonSchemaTransform, serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import type { Config } from "./config";
@@ -93,10 +95,13 @@ export function createLoggerOptions(nodeEnv: Config["NODE_ENV"]) {
       };
 }
 
+const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const isWriteMethod = (method: string) => WRITE_METHODS.has(method);
+
 export type AppDeps = {
   config: Config;
   db: Db;
-  store: KeyValueStore;
+  store: KeyValueStore & { client?: Redis };
   otpSender?: OtpSender;
   metadata?: MetadataProvider;
 };
@@ -123,6 +128,15 @@ export async function buildApp({ config, db, store, otpSender, metadata }: AppDe
   });
   await app.register(swaggerUi, { routePrefix: "/docs" });
   await registerAuth(app, config.JWT_SECRET);
+  await app.register(rateLimit, {
+    redis: store.client,
+    nameSpace: "rl:",
+    timeWindow: config.RATE_LIMIT_WINDOW_MS,
+    max: (req) => (isWriteMethod(req.method) ? config.RATE_LIMIT_WRITE_MAX : config.RATE_LIMIT_MAX),
+    keyGenerator: (req) => `${isWriteMethod(req.method) ? "write" : "read"}:${normalizeIP(req.ip)}`,
+    errorResponseBuilder: (_req, context) =>
+      new HttpError(context.statusCode, "RATE_LIMITED", `Rate limit exceeded, retry in ${context.after}`),
+  });
 
   app.setErrorHandler((err: any, req, reply) => {
     if (err instanceof HttpError) return reply.code(err.status).send({ error: { code: err.code, message: err.message } });
@@ -156,7 +170,9 @@ export async function buildApp({ config, db, store, otpSender, metadata }: AppDe
     signToken: (sub) => app.jwt.sign({ sub }),
   });
 
-  app.get("/health", { schema: { tags: ["system"], summary: "Liveness probe" } }, async () => ({ ok: true }));
+  app.get("/health", { config: { rateLimit: false }, schema: { tags: ["system"], summary: "Liveness probe" } }, async () => ({
+    ok: true,
+  }));
   await app.register(authRoutes(auth));
   await app.register(userRoutes(users));
   await app.register(circleRoutes(circles));

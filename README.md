@@ -180,6 +180,9 @@ Copy `.env.example` to `.env` (git-ignored).
 | `CORS_ORIGIN`                                                                 | Allowed web origin(s), comma separated                                               |
 | `DEV_FIXED_OTP`                                                               | Dev only: fixed login code that is also echoed by the API. Leave unset in production |
 | `REQUIRE_INVITE`                                                              | `true` = sign-up needs a valid circle invite code                                    |
+| `RATE_LIMIT_WINDOW_MS`                                                        | Global rate-limit window in ms (default `60000`)                                     |
+| `RATE_LIMIT_MAX`                                                              | Max read requests per IP per window (default `100`)                                  |
+| `RATE_LIMIT_WRITE_MAX`                                                        | Max write (`POST`/`PUT`/`PATCH`/`DELETE`) requests per IP per window (default `30`)  |
 | `API_PORT`                                                                    | API port (default 4000)                                                              |
 | `NEXT_PUBLIC_API_URL`                                                         | API URL used by the browser (build-time for web)                                     |
 | `POSTGRES_PORT`, `REDIS_PORT`, `API_HOST_PORT`, `WEB_HOST_PORT`, `NODE_IMAGE` | Docker overrides (see above)                                                         |
@@ -195,7 +198,7 @@ Copy `.env.example` to `.env` (git-ignored).
 - Don't run `pnpm build` while `pnpm dev` is running; both use `apps/web/.next`. If the dev server shows "Cannot find module './NNN.js'", stop it, `rm -rf apps/web/.next`, restart.
 - Camera scanning only works on `localhost` or HTTPS.
 - Real SMS delivery is not implemented; `OtpSender` in `modules/auth` is the extension point (the default logs to the console).
-- The OTP request/verify endpoints are rate-limited per phone in Redis. Run `redis-cli flushall` on your local Redis if you lock yourself out while testing.
+- The API applies a global Redis-backed rate limit (`RATE_LIMIT_MAX` / `RATE_LIMIT_WRITE_MAX`, excluding `/health`), and OTP request/verify endpoints also have a per-phone limit in Redis. Run `redis-cli flushall` on your local Redis if you lock yourself out while testing.
 
 ## Known gaps
 
