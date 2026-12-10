@@ -31,6 +31,8 @@ export type CopyDto = ReturnType<typeof toCopyDto>;
 /** Public interface of the catalog module. */
 export type CatalogService = ReturnType<typeof createCatalogService>;
 
+type ManualEditionInput = Omit<EditionInput, "isbn"> & { isbn?: string };
+
 export function createCatalogService(deps: {
   repo: CatalogRepository;
   metadata: MetadataProvider;
@@ -39,7 +41,7 @@ export function createCatalogService(deps: {
 }) {
   const { repo, metadata, users, circles } = deps;
 
-  async function resolveEdition(input: { isbn?: string; manual?: Omit<EditionInput, "isbn"> & { isbn?: string } }) {
+  async function resolveEdition(input: { isbn?: string; manual?: ManualEditionInput }) {
     const isbn = input.isbn ?? input.manual?.isbn;
     if (isbn) {
       const local = await repo.findEditionByIsbn(isbn);
@@ -73,7 +75,13 @@ export function createCatalogService(deps: {
 
     async addCopy(
       ownerId: string,
-      input: { isbn?: string; manual?: any; condition: BookCondition; status: "AVAILABLE" | "UNAVAILABLE"; ownerNotes?: string },
+      input: {
+        isbn?: string;
+        manual?: ManualEditionInput;
+        condition: BookCondition;
+        status: "AVAILABLE" | "UNAVAILABLE";
+        ownerNotes?: string;
+      },
     ) {
       await users.assertVerified(ownerId);
       const edition = await resolveEdition(input);

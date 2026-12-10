@@ -3,7 +3,6 @@ import { MAX_PIN_ATTEMPTS } from "@varaq/shared";
 import { describe, expect, it } from "vitest";
 import { HttpError } from "../../lib/errors";
 import type { CatalogService } from "../catalog";
-import type { CirclesService } from "../circles";
 import type { UserRepository } from "../users/user.repository";
 import { createUserService, toPublicUser } from "../users/user.service";
 import { createCirculationService } from "./circulation.service";
@@ -187,7 +186,6 @@ function createFakeHarness() {
     repo: loanRepo,
     catalog,
     users: createUserService(userRepo),
-    circles: {} as CirclesService,
   });
 
   return {

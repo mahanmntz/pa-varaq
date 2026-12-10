@@ -2,7 +2,7 @@ import cors from "@fastify/cors";
 import rateLimit, { normalizeIP } from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
-import Fastify from "fastify";
+import Fastify, { type FastifyError } from "fastify";
 import type { Redis } from "ioredis";
 import { ZodError } from "zod";
 import { hasZodFastifySchemaValidationErrors, jsonSchemaTransform, serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
@@ -43,13 +43,8 @@ const SENSITIVE_LOG_FIELDS = [
 
 const sensitiveLogFieldNames = new Set([...SENSITIVE_LOG_FIELDS, "authorization", "cookie"].map((field) => field.toLowerCase()));
 
-/** Recursively redact sensitive values before request data reaches Pino serializers. */
-function sanitizeSensitiveLogValue(value: any, seen = new WeakMap<object, any>()): any {
-  if (value === null || typeof value !== "object") return value;
-  const existing = seen.get(value);
-  if (existing) return existing;
-
-  const sanitized: any = Array.isArray(value) ? [] : {};
+function sanitizeSensitiveLogObject(value: Record<string, unknown>, seen = new WeakMap<object, unknown>()): Record<string, unknown> {
+  const sanitized: Record<string, unknown> = {};
   seen.set(value, sanitized);
 
   for (const [key, nestedValue] of Object.entries(value)) {
@@ -57,6 +52,24 @@ function sanitizeSensitiveLogValue(value: any, seen = new WeakMap<object, any>()
   }
 
   return sanitized;
+}
+
+/** Recursively redact sensitive values before request data reaches Pino serializers. */
+function sanitizeSensitiveLogValue(value: unknown, seen = new WeakMap<object, unknown>()): unknown {
+  if (value === null || typeof value !== "object") return value;
+  const existing = seen.get(value);
+  if (existing) return existing;
+
+  if (Array.isArray(value)) {
+    const sanitized: unknown[] = [];
+    seen.set(value, sanitized);
+    for (const item of value) {
+      sanitized.push(sanitizeSensitiveLogValue(item, seen));
+    }
+    return sanitized;
+  }
+
+  return sanitizeSensitiveLogObject(value as Record<string, unknown>, seen);
 }
 
 const sensitiveLogPaths = [
@@ -81,8 +94,8 @@ export function createLoggerOptions(nodeEnv: Config["NODE_ENV"]) {
     : {
         level: "info" as const,
         serializers: {
-          req: (request: any) =>
-            sanitizeSensitiveLogValue({
+          req: (request: { method?: string; url?: string; headers?: unknown; remoteAddress?: string; remotePort?: number }) =>
+            sanitizeSensitiveLogObject({
               method: request.method,
               url: request.url,
               headers: request.headers,
@@ -138,7 +151,7 @@ export async function buildApp({ config, db, store, otpSender, metadata }: AppDe
       new HttpError(context.statusCode, "RATE_LIMITED", `Rate limit exceeded, retry in ${context.after}`),
   });
 
-  app.setErrorHandler((err: any, req, reply) => {
+  app.setErrorHandler((err: FastifyError, req, reply) => {
     if (err instanceof HttpError) return reply.code(err.status).send({ error: { code: err.code, message: err.message } });
     if (hasZodFastifySchemaValidationErrors(err) || err instanceof ZodError) {
       return reply.code(400).send({
@@ -159,7 +172,7 @@ export async function buildApp({ config, db, store, otpSender, metadata }: AppDe
   const users = createUsersModule(db);
   const circles = createCirclesModule(db);
   const catalog = createCatalogModule(db, users, circles, metadata);
-  const circulation = createCirculationModule(db, { catalog, users, circles });
+  const circulation = createCirculationModule(db, { catalog, users });
   const passport = createPassportModule(db, { catalog, circulation, circles, users });
   const auth = createAuthService({
     config,

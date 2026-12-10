@@ -12,29 +12,51 @@ export type BookMetadata = {
 /** External ISBN metadata source. Returns null when the book is unknown or the source is down. */
 export type MetadataProvider = { lookup(isbn: string): Promise<BookMetadata | null> };
 
-async function getJson(url: string): Promise<any | null> {
+async function getJson<T>(url: string): Promise<T | null> {
   try {
     const res = await fetch(url, {
       signal: AbortSignal.timeout(4000),
       headers: { "user-agent": "Pa-Varaq/0.1 (open-source book lending)" },
     });
-    return res.ok ? await res.json() : null;
+    return res.ok ? ((await res.json()) as T) : null;
   } catch {
     return null;
   }
 }
 
+type OpenLibraryBook = {
+  title?: string;
+  authors?: { name: string }[];
+  publishers?: { name: string }[];
+  subjects?: { name: string }[];
+  cover?: { medium?: string };
+};
+
+type GoogleBooksResponse = {
+  items?: Array<{
+    volumeInfo?: {
+      title?: string;
+      authors?: string[];
+      publisher?: string;
+      categories?: string[];
+      imageLinks?: { thumbnail?: string };
+    };
+  }>;
+};
+
 const openLibrary: MetadataProvider = {
   async lookup(isbn) {
-    const data = await getJson(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);
+    const data = await getJson<Record<string, OpenLibraryBook | undefined>>(
+      `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`,
+    );
     const b = data?.[`ISBN:${isbn}`];
     if (!b?.title) return null;
     return {
       isbn,
       title: b.title,
-      authors: (b.authors ?? []).map((a: { name: string }) => a.name),
+      authors: (b.authors ?? []).map((a) => a.name),
       publisher: b.publishers?.[0]?.name,
-      genres: (b.subjects ?? []).slice(0, 4).map((s: { name: string }) => s.name),
+      genres: (b.subjects ?? []).slice(0, 4).map((s) => s.name),
       coverUrl: b.cover?.medium,
     };
   },
@@ -42,7 +64,7 @@ const openLibrary: MetadataProvider = {
 
 const googleBooks: MetadataProvider = {
   async lookup(isbn) {
-    const data = await getJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`);
+    const data = await getJson<GoogleBooksResponse>(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&maxResults=1`);
     const v = data?.items?.[0]?.volumeInfo;
     if (!v?.title) return null;
     return {

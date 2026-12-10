@@ -11,7 +11,9 @@ export function ThemeToggle() {
     document.documentElement.classList.toggle("dark", next);
     try {
       localStorage.setItem("varaq_theme", next ? "dark" : "light");
-    } catch {}
+    } catch {
+      /* ignore storage failures in restricted contexts */
+    }
     setDark(next);
   };
   return (

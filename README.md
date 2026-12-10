@@ -57,6 +57,7 @@ Use this to test the full stack, not for day-to-day work (it rebuilds images). I
 | `pnpm db:seed`                      | Loads demo data                                                    |
 | `pnpm db:generate`                  | Regenerates the Prisma client                                      |
 | `pnpm test` / `pnpm typecheck`      | Unit tests / TypeScript checks for every package                   |
+| `pnpm lint`                         | ESLint checks for every package                                    |
 | `pnpm format` / `pnpm format:check` | Prettier write / check                                             |
 
 ## Repository layout
@@ -190,7 +191,7 @@ Copy `.env.example` to `.env` (git-ignored).
 ## Testing and CI
 
 - Unit tests: Vitest (`packages/shared`, `apps/api`). The loan state machine and the privacy of public DTOs are covered.
-- `.github/workflows/ci.yml` – format check, typecheck and tests; web build; migrations + seed (twice) against a real Postgres.
+- `.github/workflows/ci.yml` – format check, lint, typecheck and tests; web build; migrations + seed (twice) against a real Postgres.
 - `.github/workflows/docker.yml` – builds and publishes `api` and `web` images to GHCR on `main` and `v*` tags.
 
 ## Gotchas
@@ -202,7 +203,7 @@ Copy `.env.example` to `.env` (git-ignored).
 
 ## Known gaps
 
-SMS delivery, push notifications, ESLint, API integration tests, web/e2e tests, a Jalali date picker (dates are typed as `YYYY/MM/DD`).
+SMS delivery, push notifications, API integration tests, web/e2e tests, a Jalali date picker (dates are typed as `YYYY/MM/DD`).
 
 ## Contributing
 
