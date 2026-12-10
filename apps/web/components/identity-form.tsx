@@ -1,6 +1,7 @@
 "use client";
 import { isValidNationalId, normalizeJalaliDate } from "@varaq/shared";
 import { useState } from "react";
+import { JalaliDatePicker } from "@/components/jalali-date-picker";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { api } from "@/lib/api";
@@ -38,26 +39,35 @@ export function IdentityForm({ submitLabel = "ثبت و تایید", onDone }: {
       }}
     >
       <div>
-        <Label>کد ملی</Label>
+        <Label htmlFor="identity-national-id">کد ملی</Label>
         <Input
+          id="identity-national-id"
           inputMode="numeric"
           maxLength={10}
           autoFocus
           placeholder="کد ۱۰ رقمی ملی"
+          aria-invalid={(touched && Boolean(idErr)) || undefined}
+          aria-describedby={touched && idErr ? "identity-national-id-error" : undefined}
           value={nationalId}
           onChange={(e) => setNationalId(e.target.value)}
         />
         {touched && idErr && (
-          <p role="alert" className="mt-1 text-xs text-danger">
+          <p id="identity-national-id-error" role="alert" className="mt-1 text-xs text-danger">
             {idErr}
           </p>
         )}
       </div>
       <div>
-        <Label>تاریخ تولد (شمسی)</Label>
-        <Input inputMode="numeric" placeholder="۱۳۷۸/۰۴/۱۵" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
+        <Label htmlFor="identity-birth-date">تاریخ تولد (شمسی)</Label>
+        <JalaliDatePicker
+          id="identity-birth-date"
+          value={birthDate}
+          onChange={setBirthDate}
+          invalid={touched && Boolean(dateErr)}
+          describedBy={touched && dateErr ? "identity-birth-date-error" : undefined}
+        />
         {touched && dateErr && (
-          <p role="alert" className="mt-1 text-xs text-danger">
+          <p id="identity-birth-date-error" role="alert" className="mt-1 text-xs text-danger">
             {dateErr}
           </p>
         )}
