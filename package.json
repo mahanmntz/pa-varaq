@@ -10,6 +10,7 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
+    "test:integration": "pnpm --filter @varaq/api test:integration",
     "db:generate": "pnpm --filter @varaq/api db:generate",
     "db:migrate": "pnpm --filter @varaq/api db:migrate",
     "db:seed": "pnpm --filter @varaq/api db:seed",
