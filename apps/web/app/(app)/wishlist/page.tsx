@@ -6,7 +6,7 @@ import { BookCard } from "@/components/book-card";
 import { BookCover } from "@/components/book-cover";
 import { HeartButton } from "@/components/heart-button";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { EmptyState, PageHeader, Skeleton } from "@/components/ui/misc";
 import type { WishlistEntry } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
@@ -29,8 +29,8 @@ export default function WishlistPage() {
       )}
       {!list.loading && items.length === 0 && (
         <EmptyState icon={<Heart size={34} />} title="هنوز کتابی را نشان نکرده‌ای" hint="روی قلب کتاب‌ها بزن تا اینجا جمع شوند.">
-          <Link href="/">
-            <Button>کشف کتاب‌ها</Button>
+          <Link href="/" className={buttonVariants()}>
+            کشف کتاب‌ها
           </Link>
         </EmptyState>
       )}

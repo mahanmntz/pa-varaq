@@ -2,7 +2,7 @@
 import { BadgeCheck, BookPlus, Compass, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { IdentityForm } from "@/components/identity-form";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, PageHeader } from "@/components/ui/misc";
 import { useAuth } from "@/lib/auth";
 
@@ -22,15 +22,11 @@ export default function VerifyPage() {
           <h2 className="text-lg font-extrabold">هویتت تایید شده است</h2>
           <p className="mt-1 text-sm text-muted-foreground">حالا می‌توانی کتاب اضافه کنی و کتاب امانت بگیری.</p>
           <div className="mt-5 flex justify-center gap-2">
-            <Link href="/">
-              <Button variant="outline">
-                <Compass size={16} /> کشف کتاب
-              </Button>
+            <Link href="/" className={buttonVariants({ variant: "outline" })}>
+              <Compass size={16} aria-hidden="true" /> کشف کتاب
             </Link>
-            <Link href="/library">
-              <Button>
-                <BookPlus size={16} /> کتابخانه من
-              </Button>
+            <Link href="/library" className={buttonVariants()}>
+              <BookPlus size={16} aria-hidden="true" /> کتابخانه من
             </Link>
           </div>
         </Card>

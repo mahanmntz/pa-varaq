@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { BookCover } from "@/components/book-cover";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { api } from "@/lib/api";
 import type { Copy } from "@/lib/types";
@@ -74,11 +74,11 @@ export function SurpriseModal({ open, onOpenChange, pool }: { open: boolean; onO
               <span>{displayName(result.owner)}</span>
             </div>
             <div className="mt-5 flex gap-2">
-              <Link href={`/books/${result.id}`} className="flex-1" onClick={() => onOpenChange(false)}>
-                <Button className="w-full">مشاهده کتاب</Button>
+              <Link href={`/books/${result.id}`} className={buttonVariants({ className: "flex-1" })} onClick={() => onOpenChange(false)}>
+                مشاهده کتاب
               </Link>
               <Button variant="outline" onClick={roll}>
-                <Dices size={16} /> یکی دیگر
+                <Dices size={16} aria-hidden="true" /> یکی دیگر
               </Button>
             </div>
           </motion.div>

@@ -24,13 +24,25 @@ const SHOWCASE = [
   ["انسان خردمند", "یووال هراری"],
 ];
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+function Field({
+  id,
+  label,
+  error,
+  errorId,
+  children,
+}: {
+  id: string;
+  label: string;
+  error?: string;
+  errorId?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
-      <Label>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       {children}
       {error && (
-        <p role="alert" className="mt-1 text-xs text-danger">
+        <p id={errorId} role="alert" className="mt-1 text-xs text-danger">
           {error}
         </p>
       )}
@@ -109,7 +121,7 @@ export default function LoginPage() {
         <div className="pointer-events-none absolute bottom-0 end-0 h-96 w-96 rounded-full bg-violet-500/25 blur-3xl" />
         <div className="relative flex items-center gap-3">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
-            <BookOpen />
+            <BookOpen aria-hidden="true" />
           </span>
           <span className="text-3xl font-extrabold">پاورق</span>
         </div>
@@ -140,9 +152,9 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           <div className="mb-6 text-center lg:hidden">
             <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-emerald-400 text-primary-foreground shadow-glow">
-              <BookOpen size={26} />
+              <BookOpen size={26} aria-hidden="true" />
             </div>
-            <h1 className="text-3xl font-extrabold">پاورق</h1>
+            <p className="text-3xl font-extrabold">پاورق</p>
           </div>
 
           <div className="glass rounded-3xl p-6 shadow-2xl">
@@ -163,11 +175,12 @@ export default function LoginPage() {
                     }}
                   >
                     <div>
-                      <h2 className="text-xl font-extrabold">ورود یا ثبت‌نام</h2>
+                      <h1 className="text-xl font-extrabold">ورود یا ثبت‌نام</h1>
                       <p className="mt-1 text-sm text-muted-foreground">شماره موبایلت را وارد کن تا کد تایید بفرستیم.</p>
                     </div>
-                    <Field label="شماره موبایل">
+                    <Field id="login-phone" label="شماره موبایل">
                       <Input
+                        id="login-phone"
                         autoFocus
                         inputMode="tel"
                         placeholder="۰۹۱۲۳۴۵۶۷۸۹"
@@ -192,16 +205,16 @@ export default function LoginPage() {
                   >
                     <button
                       type="button"
-                      className="flex items-center gap-1 text-xs text-muted-foreground"
+                      className="flex items-center gap-1 rounded text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                       onClick={() => {
                         setStep("phone");
                         setCode("");
                       }}
                     >
-                      <ArrowRight size={14} /> تغییر شماره
+                      <ArrowRight size={14} aria-hidden="true" /> تغییر شماره
                     </button>
                     <div>
-                      <h2 className="text-xl font-extrabold">کد تایید</h2>
+                      <h1 className="text-xl font-extrabold">کد تایید</h1>
                       <p className="mt-1 text-sm text-muted-foreground">
                         کد ۶ رقمی ارسال‌شده به <b dir="ltr">{phone}</b> را وارد کن.
                       </p>
@@ -222,7 +235,7 @@ export default function LoginPage() {
                         setCode("");
                         void requestCode();
                       }}
-                      className="w-full text-center text-sm text-primary underline-offset-4 hover:underline"
+                      className="w-full rounded py-1 text-center text-sm text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     >
                       ارسال دوباره کد
                     </button>
@@ -238,7 +251,7 @@ export default function LoginPage() {
                     }}
                   >
                     <div>
-                      <h2 className="text-xl font-extrabold">تکمیل ثبت‌نام</h2>
+                      <h1 className="text-xl font-extrabold">تکمیل ثبت‌نام</h1>
                       <p className="mt-1 text-sm text-muted-foreground">
                         فقط چند مورد ساده؛ بقیه اطلاعات را بعداً، هنگام اولین امانت، کامل می‌کنی.
                       </p>
@@ -251,28 +264,55 @@ export default function LoginPage() {
                           onClick={() => setPickAvatar(true)}
                           aria-label="تغییر آواتار"
                           title="تغییر آواتار"
-                          className="absolute -bottom-1 -end-1 flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg"
+                          className="absolute -bottom-1 -end-1 flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
-                          <Pencil size={14} />
+                          <Pencil size={14} aria-hidden="true" />
                         </button>
                       </div>
                       <div className="flex-1">
-                        <Field label="نام کاربری (عمومی)" error={touched ? errors.username : ""}>
-                          <Input placeholder="mahan_reads" value={f.username} onChange={set("username")} />
+                        <Field
+                          id="reg-username"
+                          label="نام کاربری (عمومی)"
+                          error={touched ? errors.username : ""}
+                          errorId="reg-username-err"
+                        >
+                          <Input
+                            id="reg-username"
+                            placeholder="mahan_reads"
+                            aria-invalid={(touched && Boolean(errors.username)) || undefined}
+                            aria-describedby={touched && errors.username ? "reg-username-err" : undefined}
+                            value={f.username}
+                            onChange={set("username")}
+                          />
                         </Field>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
-                      <Field label="نام" error={touched ? errors.firstName : ""}>
-                        <Input placeholder="ماهان" value={f.firstName} onChange={set("firstName")} />
+                      <Field id="reg-first-name" label="نام" error={touched ? errors.firstName : ""} errorId="reg-first-name-err">
+                        <Input
+                          id="reg-first-name"
+                          placeholder="ماهان"
+                          aria-invalid={(touched && Boolean(errors.firstName)) || undefined}
+                          aria-describedby={touched && errors.firstName ? "reg-first-name-err" : undefined}
+                          value={f.firstName}
+                          onChange={set("firstName")}
+                        />
                       </Field>
-                      <Field label="نام خانوادگی" error={touched ? errors.lastName : ""}>
-                        <Input placeholder="منتظری" value={f.lastName} onChange={set("lastName")} />
+                      <Field id="reg-last-name" label="نام خانوادگی" error={touched ? errors.lastName : ""} errorId="reg-last-name-err">
+                        <Input
+                          id="reg-last-name"
+                          placeholder="منتظری"
+                          aria-invalid={(touched && Boolean(errors.lastName)) || undefined}
+                          aria-describedby={touched && errors.lastName ? "reg-last-name-err" : undefined}
+                          value={f.lastName}
+                          onChange={set("lastName")}
+                        />
                       </Field>
                     </div>
-                    <Field label="کد دعوت حلقه (اختیاری)">
+                    <Field id="reg-invite-code" label="کد دعوت حلقه (اختیاری)">
                       <Input
+                        id="reg-invite-code"
                         placeholder="UTEHRAN1"
                         value={f.inviteCode}
                         onChange={(e) => setF({ ...f, inviteCode: e.target.value.toUpperCase() })}
@@ -280,7 +320,7 @@ export default function LoginPage() {
                     </Field>
 
                     <Button className="w-full" disabled={busy}>
-                      <ShieldCheck size={16} /> ساخت حساب
+                      <ShieldCheck size={16} aria-hidden="true" /> ساخت حساب
                     </Button>
                   </form>
                 )}

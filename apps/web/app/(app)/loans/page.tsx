@@ -28,7 +28,11 @@ function PinCard({ pin, hint }: { pin: string; hint: string }) {
   return (
     <div className="mt-3 rounded-md border border-dashed border-accent bg-accent/10 p-3 text-center">
       <div className="text-[11px] text-muted-foreground">{hint}</div>
-      <div dir="ltr" className="mt-1 text-4xl font-extrabold tracking-[0.5em] ps-[0.5em]">
+      <div
+        dir="ltr"
+        aria-label={`کد تایید: ${pin.split("").join(" ")}`}
+        className="mt-1 ps-[0.5em] text-4xl font-extrabold tracking-[0.5em]"
+      >
         {pin}
       </div>
     </div>
@@ -62,13 +66,18 @@ export default function LoansPage() {
       <Card>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <Link href={`/books/${loan.copy.id}`} className="line-clamp-1 font-bold">
+            <Link
+              href={`/books/${loan.copy.id}`}
+              className="line-clamp-1 rounded font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
               {loan.copy.title}
             </Link>
             <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
               {other && <Avatar id={other.avatarId} size={18} />}
               <span>
-                {isLender ? "→" : "←"} {other ? displayName(other) : ""}
+                <span aria-hidden="true">{isLender ? "→" : "←"}</span>{" "}
+                <span className="sr-only">{isLender ? "امانت‌گیرنده:" : "امانت‌دهنده:"}</span>
+                {other ? displayName(other) : ""}
               </span>
             </div>
           </div>
@@ -92,26 +101,40 @@ export default function LoansPage() {
         <div className="mt-3 flex flex-wrap gap-2">
           {isLender && loan.state === "REQUESTED" && (
             <>
-              <Button size="sm" onClick={() => act(loan.id, "approve", "تایید شد؛ کد تحویل ساخته شد.")}>
+              <Button
+                size="sm"
+                aria-label={`تایید درخواست «${loan.copy.title}»`}
+                onClick={() => act(loan.id, "approve", "تایید شد؛ کد تحویل ساخته شد.")}
+              >
                 تایید درخواست
               </Button>
-              <Button size="sm" variant="outline" onClick={() => act(loan.id, "cancel", "درخواست رد شد.")}>
+              <Button
+                size="sm"
+                variant="outline"
+                aria-label={`رد کردن درخواست «${loan.copy.title}»`}
+                onClick={() => act(loan.id, "cancel", "درخواست رد شد.")}
+              >
                 رد کردن
               </Button>
             </>
           )}
           {!isLender && loan.state === "APPROVED" && (
-            <Button size="sm" onClick={() => setHandshake({ loan, mode: "handover" })}>
+            <Button size="sm" aria-label={`ثبت دریافت کتاب «${loan.copy.title}»`} onClick={() => setHandshake({ loan, mode: "handover" })}>
               کتاب را گرفتم
             </Button>
           )}
           {isLender && (loan.state === "ACTIVE" || loan.state === "OVERDUE") && (
-            <Button size="sm" onClick={() => setHandshake({ loan, mode: "return" })}>
+            <Button size="sm" aria-label={`ثبت بازگشت کتاب «${loan.copy.title}»`} onClick={() => setHandshake({ loan, mode: "return" })}>
               کتاب را پس گرفتم
             </Button>
           )}
           {((loan.state === "REQUESTED" && !isLender) || loan.state === "APPROVED") && (
-            <Button size="sm" variant="ghost" onClick={() => act(loan.id, "cancel", "امانت لغو شد.")}>
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={`لغو امانت «${loan.copy.title}»`}
+              onClick={() => act(loan.id, "cancel", "امانت لغو شد.")}
+            >
               لغو
             </Button>
           )}
@@ -140,10 +163,14 @@ export default function LoansPage() {
       {pending.data && pending.data.length > 0 && (
         <div className="rounded-lg border border-accent/40 bg-accent/10 p-3">
           <p className="mb-2 flex items-center gap-1.5 text-sm font-bold">
-            <PenLine size={16} /> یادداشتی برای پاسپورت کتاب بگذار
+            <PenLine size={16} aria-hidden="true" /> یادداشتی برای پاسپورت کتاب بگذار
           </p>
           {pending.data.map((p) => (
-            <Link key={p.loanId} href={`/books/${p.copyId}#passport`} className="block py-1 text-sm underline">
+            <Link
+              key={p.loanId}
+              href={`/books/${p.copyId}#passport`}
+              className="block rounded py-1 text-sm underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
               «{p.title}» را خواندی؛ خاطره‌ات را بنویس
             </Link>
           ))}

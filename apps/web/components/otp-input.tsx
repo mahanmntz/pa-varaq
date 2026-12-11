@@ -1,6 +1,8 @@
 "use client";
+import { toAsciiDigits } from "@varaq/shared";
 import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
+import { toFaDigits } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Six animated digit boxes (LTR) with auto-advance, backspace and paste support. */
@@ -36,6 +38,7 @@ export function OtpInput({
             ref={(el) => {
               refs.current[i] = el;
             }}
+            aria-label={`رقم ${toFaDigits(i + 1)} از ${toFaDigits(length)}`}
             inputMode="numeric"
             autoComplete={i === 0 ? "one-time-code" : "off"}
             maxLength={1}
@@ -44,7 +47,7 @@ export function OtpInput({
             animate={{ scale: filled ? [1, 1.12, 1] : 1 }}
             transition={{ duration: 0.18 }}
             onChange={(e) => {
-              const d = e.target.value.replace(/\D/g, "").slice(-1);
+              const d = toAsciiDigits(e.target.value).replace(/\D/g, "").slice(-1);
               setAt(i, d);
               if (d && i < length - 1) refs.current[i + 1]?.focus();
             }}
@@ -54,7 +57,7 @@ export function OtpInput({
               if (e.key === "ArrowRight" && i < length - 1) refs.current[i + 1]?.focus();
             }}
             onPaste={(e) => {
-              const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, length);
+              const text = toAsciiDigits(e.clipboardData.getData("text")).replace(/\D/g, "").slice(0, length);
               if (text) {
                 e.preventDefault();
                 onChange(text);
@@ -62,7 +65,7 @@ export function OtpInput({
               }
             }}
             className={cn(
-              "h-14 w-11 rounded-xl border-2 bg-card text-center text-2xl font-extrabold outline-none transition-colors placeholder:text-muted-foreground/50 sm:w-12",
+              "h-14 w-11 rounded-xl border-2 bg-card text-center text-2xl font-extrabold outline-none transition-colors placeholder:text-muted-foreground/50 focus-visible:ring-2 focus-visible:ring-primary/40 sm:w-12",
               filled ? "border-primary text-primary" : "border-border focus:border-primary/60",
             )}
           />

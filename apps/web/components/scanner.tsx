@@ -70,10 +70,24 @@ export function Scanner({ onDetect }: { onDetect: (code: string) => void }) {
         <b>چطور کار می‌کند؟</b> پشت جلد هر کتاب یک بارکد هست که زیرش یک عدد ۱۰ یا ۱۳ رقمی (شابک) چاپ شده، معمولاً با ۹۷۸ شروع می‌شود. دوربین
         همان بارکد را می‌خواند و اسم و نویسنده کتاب خودکار پر می‌شود.
       </div>
-      <div id="varaq-scanner" className="overflow-hidden rounded-xl bg-black" style={{ minHeight: 240 }} dir="ltr" />
-      {starting && <p className="mt-2 text-center text-xs text-muted-foreground">در حال روشن کردن دوربین…</p>}
+      <div
+        id="varaq-scanner"
+        role="region"
+        aria-label="کادر دوربین اسکن بارکد"
+        aria-busy={starting}
+        className="overflow-hidden rounded-xl bg-black"
+        style={{ minHeight: 240 }}
+        dir="ltr"
+      />
+      {starting && (
+        <p role="status" aria-live="polite" className="mt-2 text-center text-xs text-muted-foreground">
+          در حال روشن کردن دوربین…
+        </p>
+      )}
       {error ? (
-        <p className="mt-2 text-sm text-danger">{error}</p>
+        <p role="alert" className="mt-2 text-sm text-danger">
+          {error}
+        </p>
       ) : (
         <ul className="mt-3 list-disc space-y-1 ps-5 text-xs text-muted-foreground">
           <li>بارکد را کامل و صاف داخل کادر بگیر، حدود ۱۵ تا ۲۰ سانتی‌متر دورتر از دوربین.</li>

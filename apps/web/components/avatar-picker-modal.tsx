@@ -1,10 +1,11 @@
 "use client";
 import { AVATAR_COUNT } from "@varaq/shared";
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
+import { toFaDigits } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Bottom drawer / modal to browse the 16 curated avatars, preview one and save it. */
@@ -22,9 +23,16 @@ export function AvatarPickerModal({
   busy?: boolean;
 }) {
   const [pick, setPick] = useState<number | undefined>(value);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
   useEffect(() => {
     if (open) setPick(value);
   }, [open, value]);
+
+  function moveFocus(currentId: number, delta: number) {
+    const nextId = ((currentId - 1 + delta + AVATAR_COUNT) % AVATAR_COUNT) + 1;
+    setPick(nextId);
+    refs.current[nextId - 1]?.focus();
+  }
 
   return (
     <Sheet
@@ -48,15 +56,34 @@ export function AvatarPickerModal({
         {Array.from({ length: AVATAR_COUNT }, (_, i) => i + 1).map((id) => (
           <motion.button
             key={id}
+            ref={(el) => {
+              refs.current[id - 1] = el;
+            }}
             type="button"
             role="radio"
             aria-checked={pick === id}
-            aria-label={`آواتار ${id}`}
+            tabIndex={pick === id || (!pick && id === 1) ? 0 : -1}
+            aria-label={`آواتار ${toFaDigits(id)}`}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.92 }}
             onClick={() => setPick(id)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                moveFocus(id, 1);
+              } else if (e.key === "ArrowRight") {
+                e.preventDefault();
+                moveFocus(id, -1);
+              } else if (e.key === "ArrowDown") {
+                e.preventDefault();
+                moveFocus(id, 4);
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                moveFocus(id, -4);
+              }
+            }}
             className={cn(
-              "rounded-full p-1 transition",
+              "rounded-full p-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
               pick === id ? "bg-primary/15 ring-2 ring-primary" : "opacity-85 hover:opacity-100",
             )}
           >
