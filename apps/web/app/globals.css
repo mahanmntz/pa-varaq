@@ -17,7 +17,8 @@
   --accent-ink: 30 90% 32%; /* amber readable as text on light */
   --violet: 262 62% 52%; /* Book Passport */
   --danger: 0 66% 46%;
-  --success: 160 84% 30%;
+  --danger-foreground: 0 0% 100%;
+  --success: 160 84% 24%;
 }
 .dark {
   --background: 200 28% 6%;
@@ -33,6 +34,7 @@
   --accent-ink: 40 95% 66%;
   --violet: 262 90% 76%;
   --danger: 0 72% 66%;
+  --danger-foreground: 0 40% 8%;
   --success: 160 70% 56%;
 }
 

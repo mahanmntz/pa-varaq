@@ -26,10 +26,11 @@ type Scope = "all" | "nearby" | string; // string = circle id
 function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "shrink-0 rounded-full border px-4 py-1.5 text-sm transition",
+        "shrink-0 rounded-full border px-4 py-1.5 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
         active
           ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/30"
           : "border-border bg-card/80 hover:border-primary/50",
@@ -44,14 +45,14 @@ function Ticker({ items }: { items: Overview["activity"] }) {
   if (!items.length) return null;
   const line = (a: Overview["activity"][number], i: number) => (
     <span key={i} className="mx-6 inline-flex items-center gap-2 whitespace-nowrap text-sm">
-      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
       {a.type === "added" ? (
         <>
           <b>{displayName(a)}</b> کتاب «{a.title}» را به پاورق اضافه کرد
         </>
       ) : (
         <>
-          «{a.title}» به <b>{displayName(a)}</b> برگشت داده شد 🔁
+          «{a.title}» به <b>{displayName(a)}</b> برگشت داده شد <span aria-hidden="true">🔁</span>
         </>
       )}
     </span>
@@ -108,25 +109,30 @@ export default function DiscoverPage() {
         <div className="relative grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div>
             <p className="flex items-center gap-1.5 text-sm text-emerald-100">
-              <Sparkles size={16} className="text-amber-300" /> همه کتاب‌های پاورق، بدون هیچ پیش‌شرطی
+              <Sparkles size={16} className="text-amber-300" aria-hidden="true" /> همه کتاب‌های پاورق، بدون هیچ پیش‌شرطی
             </p>
             <h1 className="mt-2 text-3xl font-extrabold leading-tight lg:text-5xl">
               کتاب بعدی‌ات
               <br />
               یک امانت فاصله دارد
             </h1>
-            <div className="relative mt-6 max-w-xl">
-              <Search size={20} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <div role="search" className="relative mt-6 max-w-xl">
+              <Search
+                size={20}
+                className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-slate-600"
+                aria-hidden="true"
+              />
               <input
+                type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                aria-label="جستجو"
+                aria-label="جستجوی کتاب، نویسنده، ناشر یا شابک"
                 placeholder="جستجوی عنوان، نویسنده، ناشر یا شابک…"
-                className="h-14 w-full rounded-2xl border-0 bg-white/95 ps-12 pe-4 text-base text-slate-900 shadow-xl outline-none placeholder:text-slate-500 focus:ring-4 focus:ring-amber-300/60"
+                className="h-14 w-full rounded-2xl border-0 bg-white/95 ps-12 pe-4 text-base text-slate-900 shadow-xl outline-none placeholder:text-slate-600 focus:ring-4 focus:ring-amber-300/60"
               />
             </div>
             <Button variant="accent" className="mt-4 h-11" onClick={() => setSurprise(true)}>
-              <Dices size={18} /> کتاب تصادفی پیشنهاد پاورق
+              <Dices size={18} aria-hidden="true" /> کتاب تصادفی پیشنهاد پاورق
             </Button>
           </div>
 
@@ -145,7 +151,7 @@ export default function DiscoverPage() {
                 transition={{ delay: 0.1 * i }}
                 className={`rounded-2xl border border-white/15 bg-gradient-to-br ${s.tone} to-white/5 p-4 backdrop-blur`}
               >
-                <s.icon size={20} className="text-amber-200" />
+                <s.icon size={20} className="text-amber-200" aria-hidden="true" />
                 <div className="mt-2 text-3xl font-extrabold">{s.value === undefined ? "…" : <CountUp value={s.value} />}</div>
                 <div className="text-xs text-emerald-50/90">{s.label}</div>
               </motion.div>
@@ -160,7 +166,7 @@ export default function DiscoverPage() {
       {!q && (
         <section>
           <h2 className="mb-3 flex items-center gap-2 text-xl font-extrabold">
-            <Flame className="text-amber-500" size={22} /> تازه‌های پاورق
+            <Flame className="text-amber-500" size={22} aria-hidden="true" /> تازه‌های پاورق
           </h2>
           <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-4 lg:mx-0 lg:px-0">
             {featured.loading && [0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="aspect-[2/3] w-36 shrink-0" />)}
@@ -170,19 +176,22 @@ export default function DiscoverPage() {
                 initial={{ opacity: 0, x: -24 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="w-36 shrink-0 snap-start lg:w-40"
+                className="relative w-36 shrink-0 snap-start lg:w-40"
               >
-                <Link href={`/books/${c.id}`} className="group block transition duration-300 hover:-translate-y-1.5 hover:scale-[1.03]">
+                <Link
+                  href={`/books/${c.id}`}
+                  className="group block rounded-xl transition duration-300 hover:-translate-y-1.5 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                >
                   <div className="relative">
                     <BookCover title={c.edition.title} author={c.edition.authors[0]} coverUrl={c.edition.coverUrl} className="w-full" />
-                    <span className="absolute start-2 top-2 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white shadow">
+                    <span className="absolute start-2 top-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground shadow">
                       جدید
                     </span>
-                    <HeartButton editionId={c.edition.id} className="absolute end-2 top-2 h-8 w-8" />
                   </div>
                   <p className="mt-2 line-clamp-1 text-sm font-bold">{c.edition.title}</p>
-                  <p className="text-end text-xs text-muted-foreground">{displayName(c.owner)}</p>
+                  <p className="text-start text-xs text-muted-foreground">{displayName(c.owner)}</p>
                 </Link>
+                <HeartButton editionId={c.edition.id} className="absolute end-2 top-2 z-10 h-8 w-8" />
               </motion.div>
             ))}
           </div>
@@ -193,7 +202,7 @@ export default function DiscoverPage() {
       {!q && overview.data && overview.data.topLenders.length > 0 && (
         <section className="rounded-3xl border border-violet-500/20 bg-gradient-to-l from-violet-500/10 via-card/60 to-emerald-500/10 p-5 backdrop-blur">
           <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold">
-            <ShieldCheck className="text-emerald-600" size={22} /> امانت‌دهنده‌های محبوب و قابل‌اعتماد
+            <ShieldCheck className="text-emerald-600" size={22} aria-hidden="true" /> امانت‌دهنده‌های محبوب و قابل‌اعتماد
           </h2>
           <div className="no-scrollbar flex gap-3 overflow-x-auto">
             {overview.data.topLenders.map((l, i) => (
@@ -206,10 +215,14 @@ export default function DiscoverPage() {
               >
                 <div className="relative">
                   <Avatar id={l.avatarId} size={48} />
-                  {i === 0 && <span className="absolute -end-1 -top-1 text-lg">👑</span>}
+                  {i === 0 && (
+                    <span className="absolute -end-1 -top-1 text-lg" aria-hidden="true">
+                      👑
+                    </span>
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-end text-sm font-bold">{displayName(l)}</div>
+                  <div className="truncate text-start text-sm font-bold">{displayName(l)}</div>
                   <div className="text-xs text-muted-foreground">
                     {l.lentCount ? `${toFaDigits(l.lentCount)} امانت موفق` : "تازه‌وارد معتمد"}
                   </div>
@@ -230,7 +243,7 @@ export default function DiscoverPage() {
               همه کتاب‌ها
             </Pill>
             <Pill active={scope === "nearby"} onClick={() => setScope("nearby")}>
-              📍 نزدیک من
+              <span aria-hidden="true">📍</span> نزدیک من
             </Pill>
             {circles.data?.map((c) => (
               <Pill key={c.id} active={scope === c.id} onClick={() => setScope(c.id)}>
@@ -239,7 +252,7 @@ export default function DiscoverPage() {
             ))}
             <Link
               href="/circles"
-              className="shrink-0 rounded-full border border-dashed border-border px-4 py-1.5 text-sm text-muted-foreground hover:border-primary"
+              className="shrink-0 rounded-full border border-dashed border-border px-4 py-1.5 text-sm text-muted-foreground hover:border-primary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
               + حلقه‌ها
             </Link>

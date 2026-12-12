@@ -4,17 +4,8 @@ import { isUniqueViolation } from "../../lib/db";
 import { HttpError, badRequest, conflict, forbidden, notFound } from "../../lib/errors";
 import { randomDigits, safeEqual } from "../../lib/hash";
 import type { CatalogService } from "../catalog";
-import type { CirclesService } from "../circles";
 import type { UsersService } from "../users";
-import {
-  ForbiddenActorError,
-  InvalidTransitionError,
-  actorOf,
-  settle,
-  transition,
-  type LoanActor,
-  type LoanEvent,
-} from "./loan-state-machine";
+import { ForbiddenActorError, InvalidTransitionError, actorOf, settle, transition, type LoanEvent } from "./loan-state-machine";
 import type { LoanRepository, LoanRow } from "./loan.repository";
 
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 864e5);
@@ -60,13 +51,8 @@ export type LoanDto = ReturnType<typeof toLoanDto>;
 
 export type CirculationService = ReturnType<typeof createCirculationService>;
 
-export function createCirculationService(deps: {
-  repo: LoanRepository;
-  catalog: CatalogService;
-  users: UsersService;
-  circles: CirclesService;
-}) {
-  const { repo, catalog, users, circles } = deps;
+export function createCirculationService(deps: { repo: LoanRepository; catalog: CatalogService; users: UsersService }) {
+  const { repo, catalog, users } = deps;
 
   async function load(id: string, tx?: Parameters<typeof repo.find>[1]) {
     const loan = await repo.find(id, tx);

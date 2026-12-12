@@ -8,21 +8,22 @@ export type KeyValueStore = {
   incr(key: string, ttlSeconds: number): Promise<number>;
 };
 
-export function createRedisStore(url: string): KeyValueStore & { quit(): Promise<unknown> } {
-  const redis = new Redis(url, { maxRetriesPerRequest: 3 });
+export function createRedisStore(url: string): KeyValueStore & { client: Redis; quit(): Promise<unknown> } {
+  const client = new Redis(url, { maxRetriesPerRequest: 3 });
   return {
-    get: (key) => redis.get(key),
+    client,
+    get: (key) => client.get(key),
     async set(key, value, ttl) {
-      await redis.set(key, value, "EX", ttl);
+      await client.set(key, value, "EX", ttl);
     },
     async del(key) {
-      await redis.del(key);
+      await client.del(key);
     },
     async incr(key, ttl) {
-      const n = await redis.incr(key);
-      if (n === 1) await redis.expire(key, ttl);
+      const n = await client.incr(key);
+      if (n === 1) await client.expire(key, ttl);
       return n;
     },
-    quit: () => redis.quit(),
+    quit: () => client.quit(),
   };
 }

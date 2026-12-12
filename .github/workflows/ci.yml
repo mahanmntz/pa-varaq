@@ -26,6 +26,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:generate
       - run: pnpm format:check
+      - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
 
@@ -61,10 +62,20 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql://varaq:varaq@localhost:5432/varaq?schema=public
+      REDIS_URL: redis://localhost:6379
       JWT_SECRET: ci-only-secret-0123456789abcdef
       CONTACT_HASH_PEPPER: ci-pepper
+      DEV_FIXED_OTP: "123456"
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v5
@@ -79,3 +90,4 @@ jobs:
         run: |
           pnpm db:seed
           pnpm db:seed
+      - run: pnpm --filter @varaq/api test:integration

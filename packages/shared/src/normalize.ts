@@ -91,39 +91,104 @@ export function isValidNationalId(input: string): boolean {
   return nationalIdCheckDigit(id.slice(0, 9)) === Number(id[9]);
 }
 
-function isJalaliLeapYear(year: number): boolean {
+export const JALALI_YEAR_MIN = 1280;
+export const JALALI_YEAR_MAX = 1420;
+
+const intDiv = (a: number, b: number) => Math.trunc(a / b);
+const intMod = (a: number, b: number) => a - Math.trunc(a / b) * b;
+
+function jalaliCalendarYearInfo(year: number): { leap: number; gregorianYear: number; marchDay: number } {
   let previousBreak = JALALI_BREAKS[0];
   let jump = 0;
+  let leapJ = -14;
 
   for (let i = 1; i < JALALI_BREAKS.length; i++) {
     const nextBreak = JALALI_BREAKS[i];
     jump = nextBreak - previousBreak;
     if (year < nextBreak) break;
+    leapJ += intDiv(jump, 33) * 8 + intDiv(intMod(jump, 33), 4);
     previousBreak = nextBreak;
   }
 
   let yearOffset = year - previousBreak;
+  leapJ += intDiv(yearOffset, 33) * 8 + intDiv(intMod(yearOffset, 33) + 3, 4);
+  if (intMod(jump, 33) === 4 && jump - yearOffset === 4) leapJ += 1;
+
+  const gregorianYear = year + 621;
+  const leapG = intDiv(gregorianYear, 4) - intDiv((intDiv(gregorianYear, 100) + 1) * 3, 4) - 150;
+  const marchDay = 20 + leapJ - leapG;
+
   if (jump - yearOffset < 6) {
-    yearOffset = yearOffset - jump + Math.floor((jump + 4) / 33) * 33;
+    yearOffset = yearOffset - jump + intDiv(jump + 4, 33) * 33;
   }
 
-  let leap = (((yearOffset + 1) % 33) - 1) % 4;
+  let leap = intMod(intMod(yearOffset + 1, 33) - 1, 4);
   if (leap === -1) leap = 4;
-  return leap === 0;
+
+  return { leap, gregorianYear, marchDay };
 }
 
-/** Validates a Jalali date written as YYYY/MM/DD and returns it normalized, or null. */
-export function normalizeJalaliDate(input: string): string | null {
+function gregorianToJdn(year: number, month: number, day: number): number {
+  let d = intDiv((year + intDiv(month - 8, 6) + 100100) * 1461, 4) + intDiv(153 * intMod(month + 9, 12) + 2, 5) + day - 34840408;
+  d = d - intDiv(intDiv(year + 100100 + intDiv(month - 8, 6), 100) * 3, 4) + 752;
+  return d;
+}
+
+function jdnToGregorian(jdn: number): { year: number; month: number; day: number } {
+  let j = 4 * jdn + 139361631;
+  j = j + intDiv(intDiv(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  const i = intDiv(intMod(j, 1461), 4) * 5 + 308;
+  const day = intDiv(intMod(i, 153), 5) + 1;
+  const month = intMod(intDiv(i, 153), 12) + 1;
+  const year = intDiv(j, 1461) - 100100 + intDiv(8 - month, 6);
+  return { year, month, day };
+}
+
+export function isJalaliLeapYear(year: number): boolean {
+  return jalaliCalendarYearInfo(year).leap === 0;
+}
+
+/** Number of days in a Jalali month (1-12), or 0 for an invalid month. */
+export function getJalaliMonthDays(year: number, month: number): number {
+  if (month < 1 || month > 12) return 0;
+  return month <= 6 ? 31 : month <= 11 ? 30 : isJalaliLeapYear(year) ? 30 : 29;
+}
+
+/** Converts a Jalali date to Gregorian. */
+export function jalaliToGregorian(year: number, month: number, day: number): { year: number; month: number; day: number } {
+  const { gregorianYear, marchDay } = jalaliCalendarYearInfo(year);
+  const jdn = gregorianToJdn(gregorianYear, 3, marchDay) + (month - 1) * 31 - intDiv(month, 7) * (month - 7) + day - 1;
+  return jdnToGregorian(jdn);
+}
+
+/** Weekday index in the Persian week (0 = Shanbeh/Saturday .. 6 = Jomeh/Friday). */
+export function getJalaliWeekday(year: number, month: number, day: number): number {
+  const g = jalaliToGregorian(year, month, day);
+  const utcDay = new Date(Date.UTC(g.year, g.month - 1, g.day)).getUTCDay();
+  return (utcDay + 1) % 7;
+}
+
+/** Formats Jalali date components into canonical YYYY/MM/DD ASCII format. */
+export function formatJalaliDate(year: number, month: number, day: number): string {
+  return `${year}/${String(month).padStart(2, "0")}/${String(day).padStart(2, "0")}`;
+}
+
+/** Parses and validates a Jalali YYYY/MM/DD string into numeric components, or returns null. */
+export function parseJalaliDate(input: string): { year: number; month: number; day: number } | null {
   const m = toAsciiDigits(input)
     .trim()
     .match(/^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})$/);
   if (!m) return null;
 
   const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  if (year < 1280 || year > 1420 || month < 1 || month > 12 || day < 1) return null;
+  if (year < JALALI_YEAR_MIN || year > JALALI_YEAR_MAX || month < 1 || month > 12 || day < 1) return null;
+  if (day > getJalaliMonthDays(year, month)) return null;
 
-  const maxDay = month <= 6 ? 31 : month <= 11 ? 30 : isJalaliLeapYear(year) ? 30 : 29;
-  if (day > maxDay) return null;
+  return { year, month, day };
+}
 
-  return `${year}/${String(month).padStart(2, "0")}/${String(day).padStart(2, "0")}`;
+/** Validates a Jalali date written as YYYY/MM/DD and returns it normalized, or null. */
+export function normalizeJalaliDate(input: string): string | null {
+  const parsed = parseJalaliDate(input);
+  return parsed ? formatJalaliDate(parsed.year, parsed.month, parsed.day) : null;
 }

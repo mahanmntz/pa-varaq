@@ -1,5 +1,7 @@
 # Pa-Varaq (پاورق)
 
+[نسخه فارسی (Persian)](README.fa.md)
+
 Peer-to-peer lending of physical books for friends, campuses and local communities, plus a personal bookshelf tracker. Free and open source.
 
 The product UI is entirely in **Persian (RTL, Vazirmatn)**. Code, comments, docs, commits and API text are in **English**.
@@ -57,6 +59,7 @@ Use this to test the full stack, not for day-to-day work (it rebuilds images). I
 | `pnpm db:seed`                      | Loads demo data                                                    |
 | `pnpm db:generate`                  | Regenerates the Prisma client                                      |
 | `pnpm test` / `pnpm typecheck`      | Unit tests / TypeScript checks for every package                   |
+| `pnpm lint`                         | ESLint checks for every package                                    |
 | `pnpm format` / `pnpm format:check` | Prettier write / check                                             |
 
 ## Repository layout
@@ -180,6 +183,9 @@ Copy `.env.example` to `.env` (git-ignored).
 | `CORS_ORIGIN`                                                                 | Allowed web origin(s), comma separated                                               |
 | `DEV_FIXED_OTP`                                                               | Dev only: fixed login code that is also echoed by the API. Leave unset in production |
 | `REQUIRE_INVITE`                                                              | `true` = sign-up needs a valid circle invite code                                    |
+| `RATE_LIMIT_WINDOW_MS`                                                        | Global rate-limit window in ms (default `60000`)                                     |
+| `RATE_LIMIT_MAX`                                                              | Max read requests per IP per window (default `100`)                                  |
+| `RATE_LIMIT_WRITE_MAX`                                                        | Max write (`POST`/`PUT`/`PATCH`/`DELETE`) requests per IP per window (default `30`)  |
 | `API_PORT`                                                                    | API port (default 4000)                                                              |
 | `NEXT_PUBLIC_API_URL`                                                         | API URL used by the browser (build-time for web)                                     |
 | `POSTGRES_PORT`, `REDIS_PORT`, `API_HOST_PORT`, `WEB_HOST_PORT`, `NODE_IMAGE` | Docker overrides (see above)                                                         |
@@ -187,7 +193,7 @@ Copy `.env.example` to `.env` (git-ignored).
 ## Testing and CI
 
 - Unit tests: Vitest (`packages/shared`, `apps/api`). The loan state machine and the privacy of public DTOs are covered.
-- `.github/workflows/ci.yml` – format check, typecheck and tests; web build; migrations + seed (twice) against a real Postgres.
+- `.github/workflows/ci.yml` – format check, lint, typecheck and tests; web build; migrations + seed (twice) against a real Postgres.
 - `.github/workflows/docker.yml` – builds and publishes `api` and `web` images to GHCR on `main` and `v*` tags.
 
 ## Gotchas
@@ -195,11 +201,11 @@ Copy `.env.example` to `.env` (git-ignored).
 - Don't run `pnpm build` while `pnpm dev` is running; both use `apps/web/.next`. If the dev server shows "Cannot find module './NNN.js'", stop it, `rm -rf apps/web/.next`, restart.
 - Camera scanning only works on `localhost` or HTTPS.
 - Real SMS delivery is not implemented; `OtpSender` in `modules/auth` is the extension point (the default logs to the console).
-- The OTP request/verify endpoints are rate-limited per phone in Redis. Run `redis-cli flushall` on your local Redis if you lock yourself out while testing.
+- The API applies a global Redis-backed rate limit (`RATE_LIMIT_MAX` / `RATE_LIMIT_WRITE_MAX`, excluding `/health`), and OTP request/verify endpoints also have a per-phone limit in Redis. Run `redis-cli flushall` on your local Redis if you lock yourself out while testing.
 
 ## Known gaps
 
-SMS delivery, push notifications, ESLint, API integration tests, web/e2e tests, a Jalali date picker (dates are typed as `YYYY/MM/DD`).
+SMS delivery, push notifications, API integration tests, web/e2e tests, a Jalali date picker (dates are typed as `YYYY/MM/DD`).
 
 ## Contributing
 

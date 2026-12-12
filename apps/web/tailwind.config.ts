@@ -16,7 +16,7 @@ const config: Config = {
         accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
         "accent-ink": "hsl(var(--accent-ink))",
         violet: "hsl(var(--violet))",
-        danger: "hsl(var(--danger))",
+        danger: { DEFAULT: "hsl(var(--danger))", foreground: "hsl(var(--danger-foreground))" },
         success: "hsl(var(--success))",
       },
       borderRadius: { lg: "0.9rem", md: "0.6rem", sm: "0.4rem" },

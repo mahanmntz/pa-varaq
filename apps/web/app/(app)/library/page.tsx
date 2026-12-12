@@ -1,7 +1,7 @@
 "use client";
 import { BellRing, BookPlus, Coins, HandHelping, Library as LibraryIcon, Undo2 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAddBook, LIBRARY_CHANGED } from "@/components/add-book-context";
 import { motion } from "framer-motion";
 import { BookCover } from "@/components/book-cover";
@@ -35,15 +35,17 @@ export default function LibraryPage() {
     return m;
   }, [loans.data]);
 
-  const reload = () => {
-    void copies.reload();
-    void loans.reload();
+  const { reload: reloadCopies } = copies;
+  const { reload: reloadLoans } = loans;
+  const reload = useCallback(() => {
+    void reloadCopies();
+    void reloadLoans();
     void refresh();
-  };
+  }, [reloadCopies, reloadLoans, refresh]);
   useEffect(() => {
     window.addEventListener(LIBRARY_CHANGED, reload);
     return () => window.removeEventListener(LIBRARY_CHANGED, reload);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [reload]);
 
   async function toggle(c: Copy) {
     await mutate(() =>

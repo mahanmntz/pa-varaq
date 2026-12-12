@@ -8,7 +8,7 @@ import { IdentitySheet } from "@/components/identity-sheet";
 import { AvatarPickerModal } from "@/components/avatar-picker-modal";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TrustRing } from "@/components/trust-ring";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Card, PageHeader } from "@/components/ui/misc";
 import { api } from "@/lib/api";
@@ -176,9 +176,15 @@ export default function ProfilePage() {
                 void saveUsername();
               }}
             >
-              <Label>نام کاربری عمومی</Label>
+              <Label htmlFor="profile-username">نام کاربری عمومی</Label>
               <div className="flex gap-2">
-                <Input value={username} onChange={(e) => setUsername(e.target.value)} maxLength={25} placeholder="نام کاربری" />
+                <Input
+                  id="profile-username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  maxLength={25}
+                  placeholder="نام کاربری"
+                />
                 <Button disabled={busy || username.replace(/^@/, "") === me.username || username.replace(/^@/, "").length < 3}>
                   ذخیره
                 </Button>
@@ -186,10 +192,8 @@ export default function ProfilePage() {
             </form>
           </Card>
           <Card className="flex flex-wrap items-center gap-2">
-            <Link href="/wishlist">
-              <Button variant="outline" size="sm">
-                <Heart size={16} /> علاقه‌مندی‌ها
-              </Button>
+            <Link href="/wishlist" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <Heart size={16} aria-hidden="true" /> علاقه‌مندی‌ها
             </Link>
             <ThemeToggle />
             <Button variant="outline" size="sm" onClick={logout}>

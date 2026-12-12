@@ -1,6 +1,6 @@
 "use client";
 import { displayName } from "@/lib/format";
-import { PIN_LENGTH, type BookCondition } from "@varaq/shared";
+import { PIN_LENGTH, toAsciiDigits, type BookCondition } from "@varaq/shared";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConditionPicker } from "@/components/ui/condition-picker";
@@ -69,8 +69,9 @@ export function HandshakeSheet({
         }}
       >
         <div>
-          <Label>کد تایید</Label>
+          <Label htmlFor="handshake-pin">کد تایید</Label>
           <Input
+            id="handshake-pin"
             dir="ltr"
             inputMode="numeric"
             autoFocus
@@ -79,12 +80,12 @@ export function HandshakeSheet({
             className="h-16 text-center text-3xl font-bold tracking-[0.6em]"
             placeholder="••••"
             value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+            onChange={(e) => setPin(toAsciiDigits(e.target.value).replace(/\D/g, ""))}
           />
         </div>
         <div>
-          <Label>{isHandover ? "وضعیت کتاب هنگام تحویل" : "وضعیت کتاب هنگام بازگشت"}</Label>
-          <ConditionPicker value={condition} onChange={setCondition} />
+          <Label id="handshake-condition-label">{isHandover ? "وضعیت کتاب هنگام تحویل" : "وضعیت کتاب هنگام بازگشت"}</Label>
+          <ConditionPicker value={condition} onChange={setCondition} labelledBy="handshake-condition-label" />
         </div>
         <Button className="w-full" disabled={busy || pin.length !== PIN_LENGTH}>
           {isHandover ? "تایید دریافت" : "تایید بازگشت"}

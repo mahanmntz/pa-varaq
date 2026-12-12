@@ -1,4 +1,4 @@
-import { forwardRef, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { forwardRef, type InputHTMLAttributes, type LabelHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const field =
@@ -14,6 +14,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
 ));
 Textarea.displayName = "Textarea";
 
-export function Label({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <label className={cn("mb-1.5 block text-xs font-medium text-muted-foreground", className)}>{children}</label>;
+export function Label({ children, className, ...props }: LabelHTMLAttributes<HTMLLabelElement>) {
+  return (
+    <label className={cn("mb-1.5 block text-xs font-medium text-muted-foreground", className)} {...props}>
+      {children}
+    </label>
+  );
 }

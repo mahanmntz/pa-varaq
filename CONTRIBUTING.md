@@ -25,6 +25,7 @@ pnpm dev
 
 ```bash
 pnpm format
+pnpm lint
 pnpm typecheck
 pnpm test
 ```

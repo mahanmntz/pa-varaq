@@ -25,9 +25,12 @@ const isActive = (pathname: string, href: string) => (href === "/" ? pathname ==
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5">
+    <Link
+      href="/"
+      className="flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+    >
       <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-emerald-400 text-primary-foreground shadow-glow">
-        <BookOpen size={20} />
+        <BookOpen size={20} aria-hidden="true" />
       </span>
       <span className="text-2xl font-extrabold tracking-tight">پاورق</span>
     </Link>
@@ -41,7 +44,9 @@ function KarmaBadge() {
       className="flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1.5 text-sm font-bold text-accent-ink"
       title="اعتبار امانت"
     >
-      <Coins size={16} /> {toFaDigits(me?.karmaTokens ?? 0)}
+      <Coins size={16} aria-hidden="true" />
+      <span className="sr-only">اعتبار امانت: </span>
+      {toFaDigits(me?.karmaTokens ?? 0)}
     </span>
   );
 }
@@ -63,7 +68,7 @@ function Sidebar() {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors",
+                "relative flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                 active ? "text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
@@ -74,28 +79,35 @@ function Sidebar() {
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
               )}
-              <Icon size={20} className="relative" /> <span className="relative">{label}</span>
+              <Icon size={20} className="relative" aria-hidden="true" /> <span className="relative">{label}</span>
               {href === "/verify" && me && !me.identityVerified && (
-                <span className="relative ms-auto h-2.5 w-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/20" />
+                <>
+                  <span className="relative ms-auto h-2.5 w-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/20" aria-hidden="true" />
+                  <span className="sr-only">(نیاز به احراز هویت)</span>
+                </>
               )}
             </Link>
           );
         })}
       </nav>
       {me && (
-        <Link href="/profile" className="flex items-center gap-3 rounded-2xl bg-muted/70 p-3 transition hover:bg-muted">
+        <Link
+          href="/profile"
+          className="flex items-center gap-3 rounded-2xl bg-muted/70 p-3 transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
           <Avatar id={me.avatarId} size={44} />
           <div className="min-w-0">
-            <div className="truncate text-sm font-bold text-end">{displayName(me)}</div>
+            <div className="truncate text-start text-sm font-bold">{displayName(me)}</div>
             <div className="text-xs text-muted-foreground">امتیاز اعتماد {toFaDigits(me.trustScore)}</div>
           </div>
         </Link>
       )}
       <button
+        type="button"
         onClick={logout}
-        className="mt-2 flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger"
+        className="mt-2 flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
       >
-        <LogOut size={20} /> خروج از حساب
+        <LogOut size={20} aria-hidden="true" /> خروج از حساب
       </button>
     </aside>
   );
@@ -110,7 +122,7 @@ function TopBar() {
         <Logo />
       </div>
       <p className="hidden text-sm text-muted-foreground lg:block">
-        سلام <b className="text-foreground">{me ? displayName(me) : ""}</b> 👋 امروز چه کتابی می‌خوانی؟
+        سلام <b className="text-foreground">{me ? displayName(me) : ""}</b> <span aria-hidden="true">👋</span> امروز چه کتابی می‌خوانی؟
       </p>
       <div className="flex items-center gap-2.5">
         <KarmaBadge />
@@ -120,16 +132,17 @@ function TopBar() {
           </div>
         )}
         <Button size="sm" variant="accent" onClick={openAddBook} className="h-10">
-          <Plus size={16} /> <span className="hidden sm:inline">افزودن کتاب</span>
+          <Plus size={16} aria-hidden="true" /> <span className="hidden sm:inline">افزودن کتاب</span>
           <span className="sm:hidden">کتاب</span>
         </Button>
         <button
+          type="button"
           onClick={logout}
           aria-label="خروج از حساب"
           title="خروج از حساب"
-          className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-danger/10 hover:text-danger lg:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 lg:hidden"
         >
-          <LogOut size={18} />
+          <LogOut size={18} aria-hidden="true" />
         </button>
       </div>
     </header>
@@ -140,7 +153,7 @@ function Dock() {
   const pathname = usePathname();
   return (
     <nav
-      aria-label="ناوبری اصلی"
+      aria-label="ناوبری پایین صفحه"
       className="fixed inset-x-4 bottom-4 z-40 rounded-2xl border bg-background/80 pb-[env(safe-area-inset-bottom)] shadow-2xl backdrop-blur-xl lg:hidden"
     >
       <ul className="flex p-1.5">
@@ -152,7 +165,7 @@ function Dock() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex flex-col items-center gap-0.5 rounded-xl py-2 text-[11px] transition-colors",
+                  "relative flex flex-col items-center gap-0.5 rounded-xl py-2 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                   active ? "font-bold text-primary-foreground" : "text-muted-foreground",
                 )}
               >
@@ -163,7 +176,7 @@ function Dock() {
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 )}
-                <Icon size={21} className="relative" strokeWidth={active ? 2.4 : 1.8} />
+                <Icon size={21} className="relative" strokeWidth={active ? 2.4 : 1.8} aria-hidden="true" />
                 <span className="relative">{short}</span>
               </Link>
             </li>
@@ -181,9 +194,9 @@ function VerifyBanner() {
   return (
     <Link
       href="/verify"
-      className="mb-5 flex items-center gap-3 rounded-2xl border border-amber-500/40 bg-gradient-to-l from-amber-500/20 to-amber-500/5 p-3.5 text-sm transition hover:border-amber-500"
+      className="mb-5 flex items-center gap-3 rounded-2xl border border-amber-500/40 bg-gradient-to-l from-amber-500/20 to-amber-500/5 p-3.5 text-sm transition hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
     >
-      <ShieldAlert className="shrink-0 text-accent-ink" size={22} />
+      <ShieldAlert className="shrink-0 text-accent-ink" size={22} aria-hidden="true" />
       <span className="flex-1">برای افزودن کتاب و امانت گرفتن، احراز هویت لازم است.</span>
       <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">احراز هویت</span>
     </Link>
@@ -194,11 +207,19 @@ function VerifyBanner() {
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <AddBookProvider>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground focus:shadow-lg"
+      >
+        پرش به محتوای اصلی
+      </a>
       <Sidebar />
       <div className="mx-auto min-h-dvh max-w-7xl px-4 pb-32 pt-3 lg:px-8 lg:pb-12 lg:pe-8 lg:ps-72">
         <TopBar />
         <VerifyBanner />
-        <main>{children}</main>
+        <main id="main-content" tabIndex={-1} className="focus:outline-none">
+          {children}
+        </main>
       </div>
       <Dock />
     </AddBookProvider>

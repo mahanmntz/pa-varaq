@@ -87,7 +87,18 @@ export function AddBookSheet({ open, onOpenChange, onAdded }: { open: boolean; o
     { id: "isbn", label: "شابک", icon: Keyboard },
     { id: "manual", label: "ورود دستی", icon: PenLine },
   ];
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const canSave = draft && draft.title.trim().length > 0 && (fromLookup || draft.authors.trim().length > 0);
+
+  function selectTab(nextMode: Mode, focusTab = false) {
+    setMode(nextMode);
+    if (nextMode !== "manual") setDraft(null);
+    else setDraft((d) => d ?? emptyDraft);
+    if (focusTab) {
+      const idx = tabs.findIndex((t) => t.id === nextMode);
+      tabRefs.current[idx]?.focus();
+    }
+  }
 
   return (
     <Sheet
@@ -100,78 +111,108 @@ export function AddBookSheet({ open, onOpenChange, onAdded }: { open: boolean; o
     >
       {!draft || !fromLookup ? (
         <>
-          <div className="mb-4 grid grid-cols-3 gap-1 rounded-md bg-muted p-1" role="tablist">
-            {tabs.map(({ id, label, icon: Icon }) => (
+          <div className="mb-4 grid grid-cols-3 gap-1 rounded-md bg-muted p-1" role="tablist" aria-label="روش افزودن کتاب">
+            {tabs.map(({ id, label, icon: Icon }, index) => (
               <button
                 key={id}
+                ref={(el) => {
+                  tabRefs.current[index] = el;
+                }}
+                id={`add-book-tab-${id}`}
+                type="button"
                 role="tab"
                 aria-selected={mode === id}
-                onClick={() => {
-                  setMode(id);
-                  if (id !== "manual") setDraft(null);
-                  else setDraft((d) => d ?? emptyDraft);
+                aria-controls={`add-book-panel-${id}`}
+                tabIndex={mode === id ? 0 : -1}
+                onClick={() => selectTab(id)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    selectTab(tabs[(index + 1) % tabs.length].id, true);
+                  } else if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    selectTab(tabs[(index - 1 + tabs.length) % tabs.length].id, true);
+                  } else if (e.key === "Home") {
+                    e.preventDefault();
+                    selectTab(tabs[0].id, true);
+                  } else if (e.key === "End") {
+                    e.preventDefault();
+                    selectTab(tabs[tabs.length - 1].id, true);
+                  }
                 }}
                 className={cn(
-                  "flex items-center justify-center gap-1.5 rounded-sm py-2 text-xs",
-                  mode === id ? "bg-card font-bold shadow-sm" : "text-muted-foreground",
+                  "flex items-center justify-center gap-1.5 rounded-sm py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                  mode === id ? "bg-card font-bold text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Icon size={15} /> {label}
+                <Icon size={15} aria-hidden="true" /> {label}
               </button>
             ))}
           </div>
 
-          {mode === "scan" && <Scanner onDetect={lookup} />}
+          <div id={`add-book-panel-${mode}`} role="tabpanel" aria-labelledby={`add-book-tab-${mode}`}>
+            {mode === "scan" && <Scanner onDetect={lookup} />}
 
-          {mode === "isbn" && (
-            <form
-              className="space-y-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void lookup(isbnInput);
-              }}
-            >
-              <div>
-                <Label>شابک (ISBN)</Label>
-                <Input
-                  dir="ltr"
-                  inputMode="numeric"
-                  autoFocus
-                  placeholder="978…"
-                  value={isbnInput}
-                  onChange={(e) => setIsbnInput(e.target.value)}
-                />
-              </div>
-              <Button className="w-full" disabled={busy || isbnInput.length < 10}>
-                {busy ? "در حال جستجو…" : "جستجوی کتاب"}
-              </Button>
-            </form>
-          )}
+            {mode === "isbn" && (
+              <form
+                className="space-y-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void lookup(isbnInput);
+                }}
+              >
+                <div>
+                  <Label htmlFor="add-book-isbn">شابک (ISBN)</Label>
+                  <Input
+                    id="add-book-isbn"
+                    dir="ltr"
+                    inputMode="numeric"
+                    autoFocus
+                    placeholder="978…"
+                    value={isbnInput}
+                    onChange={(e) => setIsbnInput(e.target.value)}
+                  />
+                </div>
+                <Button className="w-full" disabled={busy || isbnInput.length < 10}>
+                  {busy ? "در حال جستجو…" : "جستجوی کتاب"}
+                </Button>
+              </form>
+            )}
 
-          {mode === "manual" && draft && (
-            <div className="space-y-3">
-              <div>
-                <Label>عنوان</Label>
-                <Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+            {mode === "manual" && draft && (
+              <div className="space-y-3">
+                <div>
+                  <Label htmlFor="add-book-title">عنوان</Label>
+                  <Input id="add-book-title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor="add-book-authors">نویسنده (با ویرگول فارسی جدا کنید)</Label>
+                  <Input id="add-book-authors" value={draft.authors} onChange={(e) => setDraft({ ...draft, authors: e.target.value })} />
+                </div>
+                <div>
+                  <Label htmlFor="add-book-publisher">ناشر (اختیاری)</Label>
+                  <Input
+                    id="add-book-publisher"
+                    value={draft.publisher}
+                    onChange={(e) => setDraft({ ...draft, publisher: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="add-book-manual-isbn">شابک (اختیاری)</Label>
+                  <Input
+                    id="add-book-manual-isbn"
+                    dir="ltr"
+                    value={draft.isbn ?? ""}
+                    onChange={(e) => setDraft({ ...draft, isbn: e.target.value || undefined })}
+                  />
+                </div>
+                <Details condition={condition} setCondition={setCondition} available={available} setAvailable={setAvailable} />
+                <Button className="w-full" disabled={busy || !canSave} onClick={save}>
+                  افزودن به قفسه
+                </Button>
               </div>
-              <div>
-                <Label>نویسنده (با ویرگول فارسی جدا کنید)</Label>
-                <Input value={draft.authors} onChange={(e) => setDraft({ ...draft, authors: e.target.value })} />
-              </div>
-              <div>
-                <Label>ناشر (اختیاری)</Label>
-                <Input value={draft.publisher} onChange={(e) => setDraft({ ...draft, publisher: e.target.value })} />
-              </div>
-              <div>
-                <Label>شابک (اختیاری)</Label>
-                <Input dir="ltr" value={draft.isbn ?? ""} onChange={(e) => setDraft({ ...draft, isbn: e.target.value || undefined })} />
-              </div>
-              <Details condition={condition} setCondition={setCondition} available={available} setAvailable={setAvailable} />
-              <Button className="w-full" disabled={busy || !canSave} onClick={save}>
-                افزودن به قفسه
-              </Button>
-            </div>
-          )}
+            )}
+          </div>
         </>
       ) : (
         <div className="space-y-4">
@@ -181,7 +222,11 @@ export function AddBookSheet({ open, onOpenChange, onAdded }: { open: boolean; o
               <h3 className="font-bold">{draft.title}</h3>
               <p className="text-sm text-muted-foreground">{draft.authors}</p>
               {draft.publisher && <p className="text-xs text-muted-foreground">{draft.publisher}</p>}
-              <button className="mt-2 text-xs text-accent-ink underline" onClick={reset}>
+              <button
+                type="button"
+                className="mt-2 rounded text-xs text-accent-ink underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                onClick={reset}
+              >
                 کتاب دیگر
               </button>
             </div>
@@ -205,8 +250,8 @@ function Details(p: {
   return (
     <>
       <div>
-        <Label>وضعیت فیزیکی این نسخه</Label>
-        <ConditionPicker value={p.condition} onChange={p.setCondition} />
+        <Label id="add-book-condition-label">وضعیت فیزیکی این نسخه</Label>
+        <ConditionPicker value={p.condition} onChange={p.setCondition} labelledBy="add-book-condition-label" />
       </div>
       <label className="flex items-center gap-3 rounded-md border border-border bg-card p-3 text-sm">
         <input
