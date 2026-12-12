@@ -11,13 +11,13 @@
     "test": "echo \"no web tests yet\""
   },
   "dependencies": {
-    "@fontsource-variable/vazirmatn": "^5.1.0",
-    "@radix-ui/react-dialog": "^1.1.0",
+    "@fontsource-variable/vazirmatn": "^5.3.1",
+    "@radix-ui/react-dialog": "^1.3.4",
     "@varaq/shared": "workspace:*",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
     "framer-motion": "^14.14.0",
-    "html5-qrcode": "^2.3.8",
+    "html5-qrcode": "^2.3.9",
     "lucide-react": "^0.577.0",
     "next": "^15.5.29",
     "react": "^19.3.1",
